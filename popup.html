@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+  body{width:330px;margin:0;padding:14px;font:13px/1.8 Tahoma,Segoe UI,sans-serif;background:#14161a;color:#eee}
+  h1{font-size:15px;margin:0 0 8px}
+  .st{background:#1d2026;border-radius:8px;padding:8px 10px;margin-bottom:10px;color:#bbb;min-height:38px;white-space:pre-line}
+  button{width:100%;padding:9px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;margin-bottom:8px;color:#fff}
+  button:disabled{opacity:.45;cursor:default}
+  #one{background:#2d6cdf}
+  #all{background:linear-gradient(90deg,#f09433,#dc2743,#bc1888)}
+  #uns{background:#6b2430}
+  #stop{background:#444}
+  #clr{background:none;color:#999;font-weight:400;font-size:12px;text-decoration:underline;margin:0}
+  fieldset{border:1px solid #2f333a;border-radius:8px;margin:6px 0 10px;padding:8px 10px}
+  legend{color:#999;font-size:12px}
+  label{display:flex;justify-content:space-between;align-items:center;margin:4px 0;gap:8px}
+  .hint{color:#888;font-size:11px;line-height:1.6;margin:2px 0 4px}
+  input[type=number],input[type=text]{width:90px;background:#0e1013;color:#eee;border:1px solid #333;border-radius:6px;padding:3px 6px;text-align:center}
+</style>
+</head>
+<body>
+  <h1>دانلودر کیفیت بالا (عکس، ویدیو، اسلاید، استوری)</h1>
+  <div class="st" id="st">…</div>
+  <button id="one">دانلود همین پست / ریلز / استوری</button>
+  <button id="all">دانلود همه‌ی پست‌های صفحه (با اسکرول خودکار)</button>
+  <button id="uns">فقط حذف از ذخیره‌شده‌ها (بدون دانلود)</button>
+  <button id="stop">توقف</button>
+
+  <fieldset>
+    <legend>اطلاعات پست</legend>
+    <label>فایل اطلاعات کنار هر پست (txt + json) <input type="checkbox" id="meta"></label>
+    <div class="hint">منتشرکننده، کپشن، منشن‌ها، هشتگ‌ها، افراد تگ‌شده‌ی هر اسلاید، مکان، موسیقی و لینک.</div>
+    <label>نوشتن اطلاعات داخل خود عکس (XMP) <input type="checkbox" id="xmp"></label>
+    <div class="hint">در Lightroom، Bridge و Properties ویندوز دیده می‌شود (Authors، Tags، Title).</div>
+    <label>دکمه‌ی دانلود روی هر پست و استوری <input type="checkbox" id="btn"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>تنظیمات</legend>
+    <label>حداکثر تعداد پست (۰ = همه) <input type="number" id="max" min="0"></label>
+    <label>مکث بین اسکرول‌ها (ms) <input type="number" id="scrollDelay" min="500" step="100"></label>
+    <label>پوشه‌ی اصلی <input type="text" id="root"></label>
+    <label>پوشه‌ی جدا برای هر کاربر <input type="checkbox" id="perUser"></label>
+    <label>رد کردن پست‌های قبلاً دانلودشده <input type="checkbox" id="skipDone"></label>
+    <label>عکس‌ها <input type="checkbox" id="images"></label>
+    <label>ویدیوها <input type="checkbox" id="videos"></label>
+    <label>تاخیر رندوم بین پست‌ها (ثانیه)
+      <span><input type="number" id="dMin" min="0" step="0.5" style="width:44px"> تا <input type="number" id="dMax" min="0" step="0.5" style="width:44px"></span></label>
+    <label style="color:#f0a0a0">بعد از دانلود، از ذخیره‌شده‌ها حذف شود (unsave) <input type="checkbox" id="unsave"></label>
+    <div class="hint">در دانلود گروهی فقط روی صفحه‌ی Saved انجام می‌شود. روی دکمه‌ی هر پست، اگر پست ذخیره شده باشد.</div>
+  </fieldset>
+  <button id="clr">پاک کردن تاریخچه‌ی دانلودها</button>
+  <script src="popup.js"></script>
+</body>
+</html>
