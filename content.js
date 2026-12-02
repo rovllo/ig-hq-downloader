@@ -20,17 +20,23 @@
     perUser: true,
     images: true,
     videos: true,
-    root: 'Instagram',
+    root: 'IG HQ Downloader', // پوشه‌ی اصلی داخل Downloads
     meta: true,          // فایل اطلاعات txt + json
     xmp: true,           // نوشتن اطلاعات داخل خود عکس
     btn: true            // دکمه‌ی دانلود روی پست‌ها و استوری
   };
 
-  let OPTS = Object.assign({}, DEFAULTS);
-  chrome.storage.local.get('opts').then(({ opts }) => { OPTS = Object.assign({}, DEFAULTS, opts || {}); scanButtons(); });
+  // تنظیمات ذخیره‌شده + مهاجرت از پوشه‌ی پیش‌فرض قدیمی
+  const mergeOpts = (o) => {
+    const r = Object.assign({}, DEFAULTS, o || {});
+    if (!r.root || !String(r.root).trim() || r.root === 'Instagram') r.root = DEFAULTS.root;
+    return r;
+  };
+  let OPTS = mergeOpts();
+  chrome.storage.local.get('opts').then(({ opts }) => { OPTS = mergeOpts(opts); scanButtons(); });
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area !== 'local' || !ch.opts) return;
-    OPTS = Object.assign({}, DEFAULTS, ch.opts.newValue || {});
+    OPTS = mergeOpts(ch.opts.newValue);
     if (!OPTS.btn) document.querySelectorAll('.igdl-btn').forEach((e) => e.remove());
     else scanButtons();
     updateFloat();
@@ -107,7 +113,9 @@
     } catch {}
     return type === 'video' ? 'mp4' : 'jpg';
   }
-  const safe = (s) => String(s || 'unknown').replace(/[^\w.\-]/g, '_');
+  const safe = (s) => String(s || 'unknown').replace(/[^\w.\-]/g, '_').replace(/^\.+|\.+$/g, '') || 'unknown';
+  // نام پوشه‌ی اصلی: فاصله و حروف فارسی مجاز، کاراکترهای غیرمجاز ویندوز حذف
+  const cleanFolder = (s) => String(s || '').replace(/[<>:"\/\\|?*\u0000-\u001F]/g, '_').replace(/\s+/g, ' ').trim().replace(/^[.\s]+|[.\s]+$/g, '') || DEFAULTS.root;
   function dateStr(ts) {
     const d = ts ? new Date(ts * 1000) : new Date();
     return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
@@ -335,8 +343,9 @@
     const user = safe(meta.owner.username);
     const tag = isStory ? `story_${meta.id}` : (item.code || meta.id);
     const base = `${user}_${dateStr(item.taken_at)}_${tag}`;
-    const dir = [opts.root ? safe(opts.root) : null, opts.perUser ? user : null].filter(Boolean).join('/');
-    const at = (name) => [dir, name].filter(Boolean).join('/');
+    // همیشه داخل پوشه‌ی افزونه؛ با گزینه‌ی «پوشه‌ی جدا برای هر کاربر» یک زیرپوشه به نام کاربر
+    const dir = [cleanFolder(opts.root), opts.perUser ? user : null].filter(Boolean).join('/');
+    const at = (name) => `${dir}/${name}`;
     const multi = meta.slides.length > 1;
     const ids = [];
     let ok = media.length > 0;
@@ -620,7 +629,7 @@
 
   async function run(mode, userOpts) {
     if (state.running) return { ok: false, error: 'busy' };
-    const opts = Object.assign({}, DEFAULTS, userOpts || {});
+    const opts = mergeOpts(userOpts);
     Object.assign(state, { running: true, stop: false, phase: 'start', msg: '', found: 0, done: 0, total: 0, queued: 0, skipped: 0, unsaved: 0, unsaveFailed: 0, failed: [] });
     showPanel();
     try {

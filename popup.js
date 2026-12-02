@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const DEF = {
-  max: 0, scrollDelay: 1500, root: 'Instagram', perUser: true, skipDone: true, images: true, videos: true,
+  max: 0, scrollDelay: 1500, root: 'IG HQ Downloader', perUser: true, skipDone: true, images: true, videos: true,
   delayMin: 2000, delayMax: 5000, unsave: false, meta: true, xmp: true, btn: true
 };
 const CHECKS = ['perUser', 'skipDone', 'images', 'videos', 'unsave', 'meta', 'xmp', 'btn'];
@@ -10,7 +10,7 @@ function readOpts() {
   const o = {
     max: Math.max(0, parseInt($('max').value) || 0),
     scrollDelay: Math.max(500, parseInt($('scrollDelay').value) || 1500),
-    root: $('root').value.trim() || 'Instagram',
+    root: $('root').value.trim() || DEF.root,
     delayMin: Math.round(Math.max(0, parseFloat($('dMin').value) || 0) * 1000),
     delayMax: Math.round(Math.max(0, parseFloat($('dMax').value) || 0) * 1000)
   };
@@ -20,6 +20,7 @@ function readOpts() {
 async function loadOpts() {
   const { opts } = await chrome.storage.local.get('opts');
   const o = Object.assign({}, DEF, opts || {});
+  if (!o.root || o.root === 'Instagram') { o.root = DEF.root; await chrome.storage.local.set({ opts: o }); }
   $('max').value = o.max; $('scrollDelay').value = o.scrollDelay; $('root').value = o.root;
   CHECKS.forEach((k) => ($(k).checked = o[k]));
   $('dMin').value = o.delayMin / 1000; $('dMax').value = o.delayMax / 1000;

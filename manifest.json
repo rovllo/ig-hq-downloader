@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IG HQ Downloader",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "دانلود پست، ریلز، اسلاید و استوری اینستاگرام با بالاترین کیفیت همراه با نام منتشرکننده، کپشن و افراد تگ‌شده",
   "permissions": ["downloads", "storage", "tabs"],
   "host_permissions": [

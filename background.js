@@ -4,15 +4,68 @@ const mine = new Set();
 let stats = { ok: 0, fail: 0 };
 const waiters = new Map();
 
+/* ---------- مسیر و پوشه‌ها ---------- */
+const DEFAULT_ROOT = 'IG HQ Downloader';
+const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
+
+// یک بخش از مسیر را برای ویندوز/مک/لینوکس امن می‌کند
+function cleanSeg(s) {
+  let t = String(s || '')
+    .replace(/[<>:"\\|?*\u0000-\u001F]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^[.\s]+|[.\s]+$/g, '');
+  if (RESERVED.test(t)) t = '_' + t;
+  return t.slice(0, 120);
+}
+
+// مسیر نسبی داخل پوشه‌ی دانلود؛ همیشه داخل پوشه‌ی افزونه
+function cleanPath(p) {
+  const parts = String(p || '').split(/[\\/]+/).map(cleanSeg).filter((x) => x && x !== '..');
+  if (parts.length < 2) parts.unshift(DEFAULT_ROOT);
+  return parts.join('/');
+}
+
+// اسمی که برای هر دانلود می‌خواهیم؛ اگر کروم یا افزونه‌ی دیگری اسم را عوض کند، دوباره اعمال می‌شود
+const wantedByUrl = new Map();
+const wantedById = new Map();
+
 function startDownload(url, filename) {
+  filename = cleanPath(filename);
+  const q = wantedByUrl.get(url) || [];
+  q.push(filename);
+  wantedByUrl.set(url, q);
+  const drop = () => {
+    const l = wantedByUrl.get(url);
+    if (!l) return;
+    const i = l.indexOf(filename);
+    if (i >= 0) l.splice(i, 1);
+    if (!l.length) wantedByUrl.delete(url);
+  };
   return new Promise((res) => {
     chrome.downloads.download({ url, filename, conflictAction: 'uniquify', saveAs: false }, (id) => {
       const err = chrome.runtime.lastError;
-      if (err || id === undefined) res({ ok: false, error: err ? err.message : 'unknown' });
-      else { mine.add(id); res({ ok: true, id }); }
+      if (err || id === undefined) { drop(); res({ ok: false, error: err ? err.message : 'unknown' }); }
+      else { mine.add(id); wantedById.set(id, filename); res({ ok: true, id }); }
     });
   });
 }
+
+chrome.downloads.onDeterminingFilename.addListener((item, suggest) => {
+  if (item.byExtensionId !== chrome.runtime.id) { suggest(); return; }
+  let name = wantedById.get(item.id);
+  if (name) {
+    const l = wantedByUrl.get(item.url);
+    if (l) { const i = l.indexOf(name); if (i >= 0) l.splice(i, 1); if (!l.length) wantedByUrl.delete(item.url); }
+  } else {
+    const l = wantedByUrl.get(item.url) || wantedByUrl.get(item.finalUrl);
+    name = l && l.shift();
+    if (l && !l.length) { wantedByUrl.delete(item.url); wantedByUrl.delete(item.finalUrl); }
+  }
+  wantedById.delete(item.id);
+  if (name) suggest({ filename: name, conflictAction: 'uniquify' });
+  else suggest();
+});
 
 /* ---------- XMP ---------- */
 const xesc = (s) => String(s == null ? '' : s)
@@ -122,6 +175,7 @@ chrome.downloads.onChanged.addListener((d) => {
   if ((cur === 'complete' || cur === 'interrupted') && waiters.has(d.id)) {
     const w = waiters.get(d.id); waiters.delete(d.id); w(cur);
   }
+  if (cur === 'complete' || cur === 'interrupted') wantedById.delete(d.id);
   if (!mine.has(d.id)) return;
   if (cur === 'complete') { stats.ok++; mine.delete(d.id); }
   else if (cur === 'interrupted') { stats.fail++; mine.delete(d.id); }

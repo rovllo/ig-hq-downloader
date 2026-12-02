@@ -9,7 +9,7 @@
 A Chrome extension that downloads Instagram posts, carousels, reels, stories and highlights in the highest available quality, together with the publisher, caption and tagged people.
 
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4?logo=googlechrome&logoColor=white)
-![Version](https://img.shields.io/badge/version-2.0.0-dc2743)
+![Version](https://img.shields.io/badge/version-2.0.1-dc2743)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 [فارسی](#فارسی) · [English](#english)
@@ -53,8 +53,8 @@ A Chrome extension that downloads Instagram posts, carousels, reels, stories and
 ### ساختار فایل‌ها
 ```
 Downloads/
-└── Instagram/
-    └── <username>/
+└── IG HQ Downloader/          ← پوشه‌ی افزونه (قابل تغییر در تنظیمات)
+    └── <username>/            ← با گزینه‌ی «زیرپوشه‌ی جدا برای هر کاربر»
         ├── <username>_<YYYYMMDD>_<CODE>_01.jpg
         ├── <username>_<YYYYMMDD>_<CODE>_02.mp4
         ├── <username>_<YYYYMMDD>_<CODE>.txt    ← اطلاعات خوانا
@@ -98,7 +98,7 @@ Downloads/
 | Empty your Saved | On the Saved page: "Unsave only" |
 
 ### Output
-Files go to `Downloads/Instagram/<username>/`, named `<username>_<YYYYMMDD>_<CODE>[_NN].<ext>`, with a readable `.txt` and a structured `.json` next to them.
+Files go to `Downloads/IG HQ Downloader/` (or `Downloads/IG HQ Downloader/<username>/` with the per-user option), named `<username>_<YYYYMMDD>_<CODE>[_NN].<ext>`, with a readable `.txt` and a structured `.json` next to them.
 
 ### How unsave works
 It behaves like a real user: opens the post, clicks Save, confirms the Remove dialog and closes the post. A direct API call is only a fallback. In batch mode, unsave runs only on the Saved page and only after that post's files have finished downloading.
